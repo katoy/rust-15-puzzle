@@ -157,12 +157,14 @@ cargo llvm-cov --ignore-filename-regex "gui|tui|main" --summary-only
 cargo llvm-cov --ignore-filename-regex "gui|tui|main" --text
 ```
 
-コアモジュール（UI以外）については **100.00%** のテストカバレッジを達成しています。
+コアモジュール（UI以外）については **99%以上** のテストカバレッジを達成しています。
 
-| モジュール      | 行カバレッジ | 関数カバレッジ | ブランチカバレッジ | 備考     |
-| :-------------- | :----------- | :------------- | :----------------- | :------- |
-| `src/puzzle.rs` | **100.00%**  | **100.00%**    | **100.00%**        | 完全網羅 |
-| `src/solver.rs` | **100.00%**  | **100.00%**    | **100.00%**        | 完全網羅 |
+| モジュール      | 行カバレッジ | 関数カバレッジ | ブランチカバレッジ | 備考         |
+| :-------------- | :----------- | :------------- | :----------------- | :----------- |
+| `src/puzzle.rs` | **99.55%**   | **100.00%**    | **99.31%**         | ほぼ完全網羅 |
+| `src/solver.rs` | **99.16%**   | **100.00%**    | **98.91%**         | ほぼ完全網羅 |
+
+> **注**: `solver.rs` の未カバー行は、実用上到達困難な安全装置（最大探索閾値超過時の `NoSolution` 返却）です。
 
 テストコードは `tests/` フォルダに分離されており、ライブラリのパブリック API を通じて検証を行っています。
 
@@ -189,8 +191,9 @@ cargo llvm-cov --ignore-filename-regex "gui|tui|main" --text
 - `test_solver_timeout` - タイムアウト機能の動作確認
 - `test_solver_max_nodes` - 最大探索ノード制限の動作確認
 - `test_solver_no_solution` - 解決不可能なパズルでの終了動作確認
-- `test_solver_no_solution_explicit` - センチネル値を用いた解なし判定の直接検証
+- `test_solver_no_solution_explicit` - 極端な制限条件でのエラー処理テスト
 - `test_solver_check_stop_no_start` - 開始時刻未設定時の停止判定テスト
+- `test_solver_max_threshold_exceeded` - 解決不可能なパズルでの最大閾値テスト
 
 ## ライセンス
 

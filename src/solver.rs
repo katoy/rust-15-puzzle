@@ -24,6 +24,13 @@ impl Default for SolverConfig {
     }
 }
 
+/// 探索の最大閾値
+///
+/// 15パズルの理論上の最大解法手数は80手程度だが、
+/// 安全装置として余裕を持った値を設定している。
+/// この値を超える閾値が要求された場合、解なしと判定する。
+const MAX_SEARCH_THRESHOLD: usize = 1000;
+
 /// ソルバーのエラー
 #[derive(Debug, PartialEq, Eq)]
 pub enum SolverError {
@@ -98,7 +105,7 @@ impl Solver {
                 Ok(found_path) => return Ok(found_path),
                 Err(SearchError::Aborted(err)) => return Err(err),
                 Err(SearchError::NextThreshold(next_threshold)) => {
-                    if next_threshold > 1000 {
+                    if next_threshold > MAX_SEARCH_THRESHOLD {
                         return Err(SolverError::NoSolution);
                     }
                     threshold = next_threshold;

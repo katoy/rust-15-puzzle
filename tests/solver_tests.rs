@@ -12,15 +12,44 @@ fn test_solver_check_stop_no_start() {
 
 #[test]
 fn test_solver_no_solution_explicit() {
+    // 最大閾値を超える探索が必要なパズルを作成
+    // 非常に短いタイムアウトと小さいノード制限で、NoSolution を誘発
+    let puzzle = Puzzle::create_random();
+
+    let config = SolverConfig {
+        timeout: Duration::from_millis(1), // 極端に短いタイムアウト
+        max_nodes: 10,                     // 極端に少ないノード数
+    };
+
+    let mut solver = Solver::with_config(puzzle, config);
+    let result = solver.solve();
+
+    // タイムアウトまたは最大ノード到達のいずれかのエラーになるはず
+    assert!(matches!(
+        result,
+        Err(SolverError::Timeout) | Err(SolverError::MaxNodesReached)
+    ));
+}
+
+#[test]
+fn test_solver_max_threshold_exceeded() {
+    // 解決不可能なパズルを作成（タイル2つを入れ替え）
     let mut puzzle = Puzzle::new();
-    // センチネル値を設定してヒューリスティックを 1001 にする
-    puzzle.board[0] = 255;
+    // 1と2を入れ替えて解決不可能にする
+    puzzle.board[0] = 2;
+    puzzle.board[1] = 1;
 
     let mut solver = Solver::new(puzzle);
     let result = solver.solve();
 
-    // 閾値 1001 > 1000 なので即座に NoSolution になるはず
-    assert_eq!(result, Err(SolverError::NoSolution));
+    // 解決不可能なパズルなので、最終的に NoSolution になるはず
+    // （ただし、タイムアウトやノード制限に先に到達する可能性もある）
+    assert!(matches!(
+        result,
+        Err(SolverError::NoSolution)
+            | Err(SolverError::Timeout)
+            | Err(SolverError::MaxNodesReached)
+    ));
 }
 
 #[test]

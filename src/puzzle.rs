@@ -62,27 +62,36 @@ impl Puzzle {
         }
     }
 
+    /// ランダムパズル生成の最大試行回数
+    ///
+    /// 解決可能なパズルは約50%の確率で生成されるため、
+    /// 200回試行すれば統計的にほぼ確実に成功する。
+    const MAX_RANDOM_ATTEMPTS: usize = 200;
+
     /// ランダムな解決可能パズルを生成
     pub fn create_random() -> Self {
         let mut rng = rand::thread_rng();
-        let puzzle = loop {
-            let mut board = [0u8; TILE_COUNT];
-            for (i, cell) in board.iter_mut().enumerate() {
-                *cell = i as u8; // 0..15 (0は空白)
-            }
-            // シャッフル
-            board.shuffle(&mut rng);
 
-            // 空白位置を検索
-            let blank_pos = board.iter().position(|&x| x == 0).unwrap();
+        (0..Self::MAX_RANDOM_ATTEMPTS)
+            .find_map(|_| {
+                let mut board = [0u8; TILE_COUNT];
+                for (i, cell) in board.iter_mut().enumerate() {
+                    *cell = i as u8; // 0..15 (0は空白)
+                }
+                // シャッフル
+                board.shuffle(&mut rng);
 
-            let p = Puzzle { board, blank_pos };
-            if !p.is_solvable() {
-                continue;
-            }
-            break p;
-        };
-        puzzle
+                // 空白位置を検索
+                let blank_pos = board.iter().position(|&x| x == 0).unwrap();
+
+                let p = Puzzle { board, blank_pos };
+                if p.is_solvable() {
+                    Some(p)
+                } else {
+                    None
+                }
+            })
+            .expect("Failed to generate solvable puzzle after 100 attempts")
     }
 
     /// パズルが解決可能かどうかを判定
@@ -159,9 +168,6 @@ impl Puzzle {
 
     /// ヒューリスティック関数: マンハッタン距離 + 線形競合
     pub fn heuristic(&self) -> usize {
-        if self.board[0] == 255 {
-            return 1001; // テスト用のセンチネル値
-        }
         self.manhattan_distance() + self.linear_conflict()
     }
 
