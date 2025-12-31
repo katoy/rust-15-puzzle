@@ -1,0 +1,12 @@
+/target
+/screens/*.png
+.DS_Store
+
+# Coverage files
+*.profraw
+coverage.txt
+puzzle_coverage.txt
+puzzle_full.txt
+puzzle_final.txt
+full_coverage.txt
+coverage/
